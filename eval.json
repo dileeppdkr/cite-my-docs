@@ -1,0 +1,8 @@
+[
+  {"question": "Can I get my money back after 2 weeks?",
+   "expect": "within 30 days"},
+  {"question": "Are there more industrial security roles or SOC roles?",
+   "expect": "fewer than SOC roles"},
+  {"question": "Is it harder to find openings protecting factories than in a monitoring team?",
+   "expect": "fewer than SOC roles"}
+]
