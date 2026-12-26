@@ -1,8 +1,11 @@
+import io
 import os
+import unicodedata
 
 import psycopg
 from fastembed import TextEmbedding
 from pgvector.psycopg import register_vector
+from pypdf import PdfReader
 
 model = TextEmbedding("BAAI/bge-small-en-v1.5")
 
@@ -11,6 +14,12 @@ def chunk_text(text: str, size: int = 800, overlap: int = 100) -> list[str]:
     pieces = [text[i:i + size] for i in range(0, len(text), size - overlap)]
     return [p for p in pieces if p.strip()]
 
+def extract_text(name: str, data: bytes) -> str:
+    if name.lower().endswith(".pdf"):
+        reader = PdfReader(io.BytesIO(data))
+        text = "\n\n".join(page.extract_text() for page in reader.pages)
+        return unicodedata.normalize("NFKC", text)
+    return data.decode("utf-8")
 
 def save_document(name: str, text: str) -> dict:
     chunks = chunk_text(text)
@@ -26,7 +35,7 @@ def save_document(name: str, text: str) -> dict:
             " VALUES (%s, %s, %s, %s)", rows)
     return {"id": doc_id, "chunks": len(chunks)}
 
-def search(question: str, limit: int = 4) -> list[dict]:
+def search(question: str, limit: int = 8) -> list[dict]:
     vector = next(iter(model.query_embed(question)))
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         register_vector(conn)

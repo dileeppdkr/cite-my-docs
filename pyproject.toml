@@ -13,6 +13,7 @@ dependencies = [
     "fastembed>=0.10.0",
     "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.11",
+    "pypdf>=7.4.2",
     "python-dotenv>=1.2.5",
 ]
 
