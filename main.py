@@ -16,7 +16,7 @@ class Message(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000, description="The message to send to the model.")
-    history: list[Message] = []  # Optional conversation history, can be empty
+    history: list[Message] = Field(default=[], max_length=50)
 
 async def stream_reply(req: ChatRequest):
     # Combine the new message with the conversation history
