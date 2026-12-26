@@ -1,0 +1,37 @@
+import os
+
+import psycopg
+from fastembed import TextEmbedding
+from pgvector.psycopg import register_vector
+
+model = TextEmbedding("BAAI/bge-small-en-v1.5")
+
+
+def chunk_text(text: str, size: int = 800, overlap: int = 100) -> list[str]:
+    pieces = [text[i:i + size] for i in range(0, len(text), size - overlap)]
+    return [p for p in pieces if p.strip()]
+
+
+def save_document(name: str, text: str) -> dict:
+    chunks = chunk_text(text)
+    vectors = model.embed(chunks)
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        register_vector(conn)
+        doc_id = conn.execute(
+            "INSERT INTO documents (name) VALUES (%s) RETURNING id", (name,)
+        ).fetchone()[0]
+        rows = [(doc_id, i, c, v) for i, (c, v) in enumerate(zip(chunks, vectors))]
+        conn.cursor().executemany(
+            "INSERT INTO chunks (document_id, position, content, embedding)"
+            " VALUES (%s, %s, %s, %s)", rows)
+    return {"id": doc_id, "chunks": len(chunks)}
+
+def search(question: str, limit: int = 4) -> list[dict]:
+    vector = next(iter(model.query_embed(question)))
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        register_vector(conn)
+        rows = conn.execute(
+            "SELECT d.name, c.content, c.embedding <=> %s AS distance"
+            " FROM chunks c JOIN documents d ON d.id = c.document_id"
+            " ORDER BY distance LIMIT %s", (vector, limit)).fetchall()
+    return [{"source": n, "content": c, "distance": d} for n, c, d in rows]

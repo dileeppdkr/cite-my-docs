@@ -72,3 +72,14 @@ def test_accepts_multiple_messages():
     })
     assert res.status_code == 200
     assert res.headers["content-type"] == "text/plain; charset=utf-8"
+
+def test_streaming_response():
+    # client.post() reads the whole body first, so use client.stream() to see each chunk
+    with client.stream("POST", "/chat", json={
+        "message": "Hello",
+        "history": [],
+    }) as res:
+        assert res.status_code == 200
+        assert res.headers["content-type"] == "text/plain; charset=utf-8"
+        chunks = list(res.iter_text())
+    assert chunks == ["Hello ", "Dileep"]
