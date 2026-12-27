@@ -1,108 +1,109 @@
 # doc-chat
-
-Upload PDF or text files, then ask questions about them. Answers stream back from Claude, use only your documents, and name the source file.
-
-Built with FastAPI, Postgres with pgvector, and local embeddings from fastembed.
-
+ 
+Ask questions about your own documents. Upload a text file or PDF, and the API answers from its contents, names the source, and says so when it can't find the answer.
+ 
+Built with FastAPI, Postgres + pgvector, a local embedding model and Claude.
+ 
 ## How it works
-
-1. `POST /documents` extracts the text from a file, splits it into 800-character chunks that overlap by 100, and stores each chunk with its embedding in Postgres.
-2. `POST /chat` embeds your question, finds the 8 closest chunks, and sends them to Claude with the question.
-3. Claude answers from those chunks, or says it doesn't know if the answer isn't there.
-
-Embeddings (`BAAI/bge-small-en-v1.5`) run on your machine. The question, the chat history and the matching chunks are sent to the Anthropic API.
-
-## Setup
-
-You need [uv](https://docs.astral.sh/uv/), Docker and an [Anthropic API key](https://platform.claude.com/).
-
-Install the dependencies:
-
+ 
+1. **Upload:** text is extracted, split into chunks of about 800 characters at sentence ends, embedded locally (`bge-small-en-v1.5`, 384 dimensions) and stored in Postgres.
+2. **Search:** the question is embedded with the same model, and the 16 closest chunks are fetched by cosine distance.
+3. **Answer:** Claude gets only those excerpts, with instructions to answer from them alone. The reply is streamed.
+ 
+## Results
+ 
+I measured each change with small sets of questions, worded differently from the source text. A search "hit" means a passage that answers the question was among the chunks found. The test documents were two ebooks on the same subject and a short notes file.
+ 
+### Choosing how to split text (14 questions, top 8 chunks)
+ 
+| Version | Hits |
+|---|---|
+| Split at sentence ends | 13/14 |
+| Added keyword search (hybrid) | 12/14 |
+| Also split at every blank line and page break | 10/14 |
+| **Also split at blank lines, in text files only** | **14/14** |
+ 
+### Checking on 8 new questions
+ 
+| Version | First set | New set | Total |
+|---|---|---|---|
+| Top 8 chunks | 14/14 | 4/8 | 18/22 |
+| **Top 16 chunks** | 14/14 | 6/8 | **20/22** |
+| Reranker, top 8 chunks | 14/14 | 6/8 | 20/22 |
+ 
+The new set showed that 14/14 was too flattering. The reranker only tied with fetching more chunks, so I kept the simpler version.
+ 
+### Final numbers
+ 
+- **Search:** 24/26 hits across all three question sets. The last set of 4 was run only after the design was fixed. It first scored 3/4. The miss turned out to be a valid passage my test didn't list, which I confirmed in the source.
+- **Answers:** 6/6 passed, graded by a second Claude model. I read every verdict by hand.
+ 
+These sets are small, so treat the numbers as a guide, not a benchmark.
+ 
+## What I learned
+ 
+- **Hybrid search made results worse here.** Postgres's basic keyword ranking gave too much weight to common words.
+- **Mixed chunks are hard to find.** A chunk covering several topics doesn't match any of them strongly.
+- **Tests can be wrong too.** Some "misses" were correct passages I hadn't listed.
+- **Check the data first.** PDF ligatures (such as the single character for "fi") had to be cleaned before indexing.
+ 
+## Known limitations
+ 
+- PDFs aren't split by heading, so a page covering several topics can be hard to find. This causes both remaining search misses.
+- Text without sentence endings, such as a list of links, can form very large chunks.
+- Search uses only the latest message, so follow-up questions may find the wrong text.
+- The client sends the conversation history. The server doesn't store it.
+- Scanned PDFs aren't supported, because there is no OCR.
+- Uploading the same file twice stores it twice.
+- There is no login or upload size limit, so it isn't ready for public use.
+ 
+## Run it
+ 
+You need [uv](https://docs.astral.sh/uv/), Docker and an Anthropic API key.
+ 
 ```bash
-uv sync
-```
-
-Start Postgres with pgvector:
-
-```bash
-docker run -d --name doc-chat-db -p 5434:5432 \
+docker run -d --name doc-chat-db \
   -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=doc_chat \
+  -p 5434:5432 -v doc_chat_data:/var/lib/postgresql/data \
   pgvector/pgvector:pg17
-```
-
-Wait a few seconds for it to start, then create the tables:
-
-```bash
-docker exec doc-chat-db psql -U postgres -d doc_chat -c "CREATE EXTENSION IF NOT EXISTS vector"
+ 
+# wait a few seconds for Postgres to start
+docker exec doc-chat-db psql -U postgres -d doc_chat -c "CREATE EXTENSION vector;"
 docker exec -i doc-chat-db psql -U postgres -d doc_chat < schema.sql
 ```
-
-Create a `.env` file:
-
+ 
+Create `.env`:
+ 
 ```
 ANTHROPIC_API_KEY=your-key
 DATABASE_URL=postgresql://postgres:postgres@localhost:5434/doc_chat
 ```
-
-Start the server. The first start downloads the embedding model.
-
+ 
+Start the server:
+ 
 ```bash
+uv sync
 uv run fastapi dev main.py
 ```
-
-## Usage
-
-Upload a file. `notes.txt` is a small sample in this repo.
-
+ 
+Upload a file and ask a question:
+ 
 ```bash
 curl -F "file=@notes.txt" localhost:8000/documents
-```
-
-Ask a question:
-
-```bash
-curl -N -X POST localhost:8000/chat -H "Content-Type: application/json" \
+ 
+curl -N -X POST localhost:8000/chat \
+  -H "Content-Type: application/json" \
   -d '{"message": "Can I get my money back after 2 weeks?"}'
 ```
-
-To continue a conversation, send the earlier messages in `history`:
-
-```json
-{
-  "message": "How long does the refund take?",
-  "history": [
-    {"role": "user", "content": "Can I get my money back after 2 weeks?"},
-    {"role": "assistant", "content": "Yes, within 30 days of purchase."}
-  ]
-}
-```
-
-A message can be up to 4,000 characters, and `history` can hold up to 50 messages. Interactive API docs are at `http://localhost:8000/docs`.
-
-## Tests and search checks
-
-Run the API tests. They use a fake Claude reply and don't need the database.
-
+ 
+## Tests and evals
+ 
 ```bash
-uv run pytest
+uv run python -m pytest                          # API tests, no Claude calls
+uv run python eval_search.py                     # search score, free
+uv run python eval_search.py eval_new.json       # second question set
+uv run python eval_answers.py                    # graded answers, calls Claude
 ```
-
-See which chunks a question finds, closest first:
-
-```bash
-uv run python search_demo.py "Can I get my money back after 2 weeks?"
-```
-
-Check that search finds the expected text for each question in `eval.json`:
-
-```bash
-uv run python eval_search.py
-```
-
-Two of the three questions in `eval.json` are about a PDF that isn't in this repo, so they will miss. Replace them with questions about your own files.
-
-## Limits
-
-- There is no login. Anyone who can reach the server can upload files and ask questions about every uploaded file.
-- Scanned PDFs with no text layer are rejected.
-- Uploading the same file twice stores it twice, and there is no endpoint to delete a file.
+ 
+The ebooks aren't included, so the eval scores can't be reproduced without them. To evaluate your own documents, replace the questions in the `eval*.json` files.
+ 
