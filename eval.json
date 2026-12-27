@@ -1,8 +1,15 @@
 [
-  {"question": "Can I get my money back after 2 weeks?",
-   "expect": "within 30 days"},
-  {"question": "Are there more industrial security roles or SOC roles?",
-   "expect": "fewer than SOC roles"},
-  {"question": "Is it harder to find openings protecting factories than in a monitoring team?",
-   "expect": "fewer than SOC roles"}
+  {"question": "Can I get my money back after 2 weeks?", "expect": "within 30 days"},
+  {"question": "Are there more industrial security roles or SOC roles?", "expect": "fewer than SOC roles"},
+  {"question": "Is it harder to find openings protecting factories than in a monitoring team?", "expect": "fewer than SOC roles"},
+  {"question": "How did hackers stop a US fuel pipeline in 2021?", "expect": "single stolen password"},
+  {"question": "Why is it bad to keep my backup in the same office?", "expect": "it is a second victim"},
+  {"question": "Must I be good at C programming to get a security job?", "expect": "Not for most of the roles"},
+  {"question": "Does the padlock in my browser prove a site is genuine?", "expect": "can show the same lock icon"},
+  {"question": "Should a company give hackers the money they demand?", "expect": ["Paying funds the next attack", "Payment brings no guarantee"]},
+  {"question": "How is a worm different from a virus?", "expect": "A worm needs nobody"},
+  {"question": "Why don't hospitals install updates immediately?", "expect": "patch is a change"},
+  {"question": "Can I practise hacking on any website I like?", "expect": ["With permission it is a profession", "with written permission from the owner"]},
+  {"question": "Which job checks alerts in the middle of the night?", "expect": "3 a.m. and decides whether it is real"},
+  {"question": "What does CVE mean?", "expect": "Common Vulnerabilities and Exposures"}
 ]

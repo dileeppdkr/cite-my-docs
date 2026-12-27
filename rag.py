@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import unicodedata
 
 import psycopg
@@ -10,9 +11,16 @@ from pypdf import PdfReader
 model = TextEmbedding("BAAI/bge-small-en-v1.5")
 
 
-def chunk_text(text: str, size: int = 800, overlap: int = 100) -> list[str]:
-    pieces = [text[i:i + size] for i in range(0, len(text), size - overlap)]
-    return [p for p in pieces if p.strip()]
+def chunk_text(text: str, size: int = 800, overlap: int = 1) -> list[str]:
+    sentences = re.split(r"(?<=[.!?])\s+", " ".join(text.split()))
+    chunks, current = [], []
+    for sentence in sentences:
+        if current and len(" ".join([*current, sentence])) > size:
+            chunks.append(" ".join(current))
+            current = current[-overlap:]
+        current.append(sentence)
+    chunks.append(" ".join(current))
+    return [c for c in chunks if c]
 
 def extract_text(name: str, data: bytes) -> str:
     if name.lower().endswith(".pdf"):
