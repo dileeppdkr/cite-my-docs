@@ -1,19 +1,27 @@
 import logging
 
+import psycopg
 from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 
 from doc_chat.chat import stream_reply
 from doc_chat.documents import extract_text
 from doc_chat.schemas import ChatRequest
-from doc_chat.store import save_document
+from doc_chat.store import save_document, search
 
 app = FastAPI()
 logger = logging.getLogger(__name__)
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
-    return StreamingResponse(stream_reply(request), media_type="text/plain")
+    # Search before streaming starts. After that the 200 status is already sent.
+    try:
+        chunks = await run_in_threadpool(search, request.message)
+    except psycopg.Error:
+        logger.exception("Search failed")
+        raise HTTPException(503, "Could not search the documents. Try again later.")
+    return StreamingResponse(stream_reply(request, chunks), media_type="text/plain")
 
 @app.post("/documents")
 def upload(file: UploadFile):

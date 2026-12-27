@@ -99,7 +99,7 @@ curl -N -X POST localhost:8000/chat \
 ## Tests and evals
  
 ```bash
-uv run python -m pytest                                   # API tests, no Claude calls
+uv run python -m pytest                                   # tests, no Claude calls or database
 uv run python evals/eval_search.py                        # search score, free
 uv run python evals/eval_search.py evals/eval_new.json    # second question set
 uv run python evals/eval_answers.py                       # graded answers, calls Claude

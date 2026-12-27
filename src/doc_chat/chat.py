@@ -1,10 +1,8 @@
 import logging
 
 from anthropic import APIError, AsyncAnthropic
-from fastapi.concurrency import run_in_threadpool
 
 from doc_chat.schemas import ChatRequest
-from doc_chat.store import search
 
 client = AsyncAnthropic() # read ANTHROPIC_API_KEY from environment variable
 logger = logging.getLogger(__name__)
@@ -24,10 +22,9 @@ def build_system(chunks: list[dict]) -> str:
         f"<documents>\n{context}\n</documents>"
     )
 
-async def stream_reply(req: ChatRequest):
+async def stream_reply(req: ChatRequest, chunks: list[dict]):
     # Combine the new message with the conversation history
     messages = build_messages(req)
-    chunks = await run_in_threadpool(search, req.message)
     try:
         async with client.messages.stream(
             model="claude-haiku-5-5",
