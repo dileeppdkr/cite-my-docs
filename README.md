@@ -1,4 +1,4 @@
-# doc-chat
+# cite-my-docs
  
 Ask questions about your own documents. Upload a text file or PDF, and the API answers from its contents, names the source, and says so when it can't find the answer.
  
