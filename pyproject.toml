@@ -1,7 +1,7 @@
 [project]
 name = "doc-chat"
 version = "0.1.0"
-description = "Add your description here"
+description = "Upload PDF or text files and ask questions about them, with streamed answers from Claude."
 readme = "README.md"
 authors = [
     { name = "dileep-sim", email = "dileep.pidipati@strongholdim.com" }
