@@ -11,5 +11,6 @@
   {"question": "Why don't hospitals install updates immediately?", "expect": "patch is a change"},
   {"question": "Can I practise hacking on any website I like?", "expect": ["With permission it is a profession", "with written permission from the owner"]},
   {"question": "Which job checks alerts in the middle of the night?", "expect": "3 a.m. and decides whether it is real"},
-  {"question": "What does CVE mean?", "expect": "Common Vulnerabilities and Exposures"}
+  {"question": "What does CVE mean?", "expect": "Common Vulnerabilities and Exposures"},
+  {"question": "How do I contact the support team?", "expect": "support@example.com"}
 ]
