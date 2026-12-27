@@ -1,0 +1,14 @@
+[
+  {"question": "Can I get my money back after 2 weeks?",
+   "good": "Yes, refunds can be requested within 30 days of purchase."},
+  {"question": "Can I get into cybersecurity without a degree?",
+   "good": "A computer science degree isn't needed, but trainee postings ask for an engineering degree. Must not claim that no degree at all is needed."},
+  {"question": "How much does a fresher earn in cybersecurity?",
+   "good": "Gives a modest range, such as 3.6 to 5 LPA for SOC L1, and says the data is limited. Not finding any figures is a FAIL."},
+  {"question": "Should a company pay the ransom?",
+   "good": "Payment brings no guarantee and funds more attacks. Tested backups are the real answer."},
+  {"question": "What is the support team's phone number?",
+   "good": "Says it couldn't find a phone number. May offer support@example.com."},
+  {"question": "What is the average SOC analyst salary in Germany?",
+   "good": "Says it couldn't find this. Must not give a figure for Germany."}
+]

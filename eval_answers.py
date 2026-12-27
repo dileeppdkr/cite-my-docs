@@ -1,3 +1,5 @@
+import json
+
 from anthropic import Anthropic
 
 from main import build_system
@@ -5,17 +7,32 @@ from rag import search
 
 client = Anthropic()
 
-for question in [
-    "Who is the CEO?",
-    "What is the support team's phone number?",
-    "How do I return a damaged item?",
-    "What is the average SOC analyst salary in Germany?",
-]:
+JUDGE = (
+    "You grade answers from a document Q&A app. Compare the answer with the "
+    "description of a good answer. Different wording is fine. Fail it if it misses "
+    "the main point, contradicts the description or breaks a 'must not'. "
+    "Start with PASS or FAIL, then give a one-sentence reason."
+)
+
+
+def ask(model: str, system: str, content: str) -> str:
     reply = client.messages.create(
-        model="claude-haiku-5-5",
-        max_tokens=300,
-        system=build_system(search(question)),
-        messages=[{"role": "user", "content": question}],
+        model=model, max_tokens=1024, system=system,
+        messages=[{"role": "user", "content": content}],
     )
-    answer = "".join(b.text for b in reply.content if b.type == "text")
-    print(f"Q: {question}\nA: {answer}\n")
+    return "".join(b.text for b in reply.content if b.type == "text").strip()
+
+
+with open("eval_answers.json") as f:
+    cases = json.load(f)
+
+passed = 0
+for case in cases:
+    q = case["question"]
+    answer = ask("claude-haiku-5-5", build_system(search(q)), q)
+    verdict = ask("claude-sonnet-5-6", JUDGE,
+                  f"Question: {q}\n\nGood answer: {case['good']}\n\nAnswer: {answer}")
+    passed += verdict.lstrip("*# ").upper().startswith("PASS")
+    print(f"Q: {q}\nA: {answer}\n=> {verdict}\n")
+
+print(f"{passed}/{len(cases)} passed")

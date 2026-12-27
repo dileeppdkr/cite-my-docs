@@ -1,0 +1,12 @@
+[
+  {"question": "My degree isn't in computer science, is that a problem?",
+   "expect": ["You do not need a computer science degree",
+              "engineering degree, not for one branch"]},
+  {"question": "How much does a fresher earn in cybersecurity?",
+   "expect": ["3.6 to 5 LPA", "3.46 LPA", "4.73 LPA", "4 to 6 LPA at zero to one year"]},
+  {"question": "Will AI take away entry level security jobs?",
+   "expect": "AI is reducing some entry level roles"},
+  {"question": "Does a cybersecurity career get hectic with night shifts?",
+   "expect": ["24x7 rotating shifts including nights",
+              "24x7 rotation including nights"]}
+]
