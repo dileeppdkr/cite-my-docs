@@ -2,7 +2,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from main import app
+from doc_chat.main import app
 
 client = TestClient(app)
 
@@ -12,7 +12,7 @@ def fake_claude(monkeypatch):
         yield "Hello "
         yield "Dileep"
 
-    monkeypatch.setattr("main.stream_reply", fake_stream)
+    monkeypatch.setattr("doc_chat.main.stream_reply", fake_stream)
 
 
 def test_rejects_unknown_role():

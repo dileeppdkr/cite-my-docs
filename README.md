@@ -83,7 +83,7 @@ Start the server:
  
 ```bash
 uv sync
-uv run fastapi dev main.py
+uv run fastapi dev src/doc_chat/main.py
 ```
  
 Upload a file and ask a question:
@@ -99,11 +99,11 @@ curl -N -X POST localhost:8000/chat \
 ## Tests and evals
  
 ```bash
-uv run python -m pytest                          # API tests, no Claude calls
-uv run python eval_search.py                     # search score, free
-uv run python eval_search.py eval_new.json       # second question set
-uv run python eval_answers.py                    # graded answers, calls Claude
+uv run python -m pytest                                   # API tests, no Claude calls
+uv run python evals/eval_search.py                        # search score, free
+uv run python evals/eval_search.py evals/eval_new.json    # second question set
+uv run python evals/eval_answers.py                       # graded answers, calls Claude
 ```
  
-The ebooks aren't included, so the eval scores can't be reproduced without them. To evaluate your own documents, replace the questions in the `eval*.json` files.
+The ebooks aren't included, so the eval scores can't be reproduced without them. To evaluate your own documents, replace the questions in the `evals/*.json` files.
  

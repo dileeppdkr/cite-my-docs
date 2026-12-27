@@ -1,17 +1,15 @@
 import json
 import sys
+from pathlib import Path
 
-from dotenv import load_dotenv
+from doc_chat.store import search
 
-from rag import search
-
-load_dotenv()
-path = sys.argv[1] if len(sys.argv) > 1 else "eval.json"
+path = sys.argv[1] if len(sys.argv) > 1 else Path(__file__).with_name("eval.json")
 with open(path) as f:
     cases = json.load(f)
 
 questions = [c["question"] for c in cases]
-assert len(questions) == len(set(questions)), "Duplicate question in eval.json"
+assert len(questions) == len(set(questions)), f"Duplicate question in {path}"
 
 for limit in (4, 8, 16):
     hits = 0

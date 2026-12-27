@@ -1,9 +1,10 @@
 import json
+from pathlib import Path
 
 from anthropic import Anthropic
 
-from main import build_system
-from rag import search
+from doc_chat.chat import build_system
+from doc_chat.store import search
 
 client = Anthropic()
 
@@ -23,7 +24,7 @@ def ask(model: str, system: str, content: str) -> str:
     return "".join(b.text for b in reply.content if b.type == "text").strip()
 
 
-with open("eval_answers.json") as f:
+with open(Path(__file__).with_name("eval_answers.json")) as f:
     cases = json.load(f)
 
 passed = 0
