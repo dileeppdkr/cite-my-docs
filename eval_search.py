@@ -1,11 +1,13 @@
 import json
+import sys
 
 from dotenv import load_dotenv
 
 from rag import search
 
 load_dotenv()
-with open("eval.json") as f:
+path = sys.argv[1] if len(sys.argv) > 1 else "eval.json"
+with open(path) as f:
     cases = json.load(f)
 
 questions = [c["question"] for c in cases]

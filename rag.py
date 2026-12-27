@@ -46,7 +46,7 @@ def save_document(name: str, text: str) -> dict:
             " VALUES (%s, %s, %s, %s)", rows)
     return {"id": doc_id, "chunks": len(chunks)}
 
-def search(question: str, limit: int = 8) -> list[dict]:
+def search(question: str, limit: int = 16) -> list[dict]:
     vector = next(iter(model.query_embed(question)))
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         register_vector(conn)

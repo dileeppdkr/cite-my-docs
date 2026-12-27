@@ -1,0 +1,18 @@
+[
+  {"question": "What does GRC stand for?",
+   "expect": "Governance, risk, compliance and data protection"},
+  {"question": "Are there very few openings for freshers?",
+   "expect": "the small number of roles that accept freshers"},
+  {"question": "Which security job is best if I hate working nights?",
+   "expect": ["mostly day shifts", "choose GRC if she dislikes nights"]},
+  {"question": "Can one person handle every area of cybersecurity?",
+   "expect": "People rarely live in all of it"},
+  {"question": "I study mechanical engineering, can I still get into security?",
+   "expect": ["natural door for mechanical", "welcome other branches"]},
+  {"question": "Does a certificate guarantee me a job?",
+   "expect": "They can open a screening door"},
+  {"question": "How long do companies take to fill a security role?",
+   "expect": "take one to six months to fill a role"},
+  {"question": "Is it easy to start out in threat intelligence?",
+   "expect": "Fewer entry roles"}
+]
